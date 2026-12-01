@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { NAV_ITEMS, navForRole } from "@/lib/nav";
+
+const hrefs = (role: Parameters<typeof navForRole>[0]) => navForRole(role).map((item) => item.href);
+
+describe("navegación por rol", () => {
+  it("el atleta no ve administración ni usuarios", () => {
+    expect(hrefs("atleta")).toContain("/membresias");
+    expect(hrefs("atleta")).not.toContain("/usuarios");
+  });
+
+  it("el coach no ve membresías ni pagos", () => {
+    expect(hrefs("coach")).toContain("/usuarios");
+    expect(hrefs("coach")).not.toContain("/membresias");
+  });
+
+  it("el admin ve todos los módulos", () => {
+    expect(hrefs("admin")).toEqual(NAV_ITEMS.map((item) => item.href));
+  });
+
+  it("ningún módulo muestra etiquetas de fase de construcción", () => {
+    for (const item of NAV_ITEMS) {
+      expect(Object.keys(item)).not.toContain("phase");
+    }
+  });
+});
