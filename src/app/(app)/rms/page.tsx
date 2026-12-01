@@ -15,6 +15,7 @@ export default async function RmsPage() {
   const supabase = await createClient();
   const today = todayInCaracas();
   const isAthlete = profile.role === "atleta";
+  const canManageExercises = profile.role === "admin" || profile.role === "coach";
 
   const { data: exercisesData } = await supabase.from("exercises").select("id, name").order("name");
   const exercises = (exercisesData || []) as { id: string; name: string }[];
@@ -58,7 +59,7 @@ export default async function RmsPage() {
         </div>
       ) : null}
 
-      {!isAthlete ? <ExerciseCatalog exercises={exercises} coachId={profile.id} description="Agrega ejercicios para que los atletas puedan calcular y guardar su RM." /> : null}
+      {canManageExercises ? <ExerciseCatalog exercises={exercises} coachId={profile.id} description="Agrega ejercicios para que los atletas puedan calcular y guardar su RM." /> : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="border-neutral-900 bg-neutral-950">

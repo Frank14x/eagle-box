@@ -7,6 +7,7 @@ import {
   TrendingUp,
   Award,
   Users,
+  KeyRound,
   type LucideIcon,
 } from "lucide-react";
 import type { user_role } from "@/lib/types";
@@ -68,6 +69,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Award,
     roles: ["admin", "coach", "atleta"],
     description: "Badges desbloqueados y próximos objetivos.",
+  },
+  {
+    href: "/clave",
+    label: "Cambiar contraseña",
+    icon: KeyRound,
+    roles: ["admin", "coach", "atleta"],
+    description: "Actualiza la contraseña de tu cuenta.",
   },
   {
     href: "/usuarios",

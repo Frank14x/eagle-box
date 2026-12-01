@@ -13,8 +13,15 @@ drop policy if exists "exercises_select" on public.exercises;
 create policy "exercises_select" on public.exercises for select to authenticated using (true);
 
 drop policy if exists "exercises_write_staff" on public.exercises;
-create policy "exercises_write_staff" on public.exercises for all to authenticated
+drop policy if exists "exercises_insert_staff" on public.exercises;
+drop policy if exists "exercises_update_staff" on public.exercises;
+drop policy if exists "exercises_delete_staff" on public.exercises;
+create policy "exercises_insert_staff" on public.exercises for insert to authenticated
+with check (public.is_staff() and (created_by is null or created_by = auth.uid()));
+create policy "exercises_update_staff" on public.exercises for update to authenticated
 using (public.is_staff()) with check (public.is_staff());
+create policy "exercises_delete_staff" on public.exercises for delete to authenticated
+using (public.is_staff());
 
 insert into public.exercises (name) values
   ('Arrancada'), ('Cargada + jerk'), ('Sentadilla trasera'), ('Peso muerto'), ('Press banca'),

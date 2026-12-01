@@ -20,6 +20,7 @@ retos de medidas, planes de entrenamiento, calculadora de RMs y gamificación.
 ### Estructura
 
 - supabase/schema.sql — esquema completo, RLS, storage y triggers de badges.
+- supabase/phase9-rm-exercises.sql — migración de permisos del catálogo para que admin y coach agreguen ejercicios de RM.
 - src/app/ — App Router (layout con metadata PWA).
 - src/components/ui/ — componentes Shadcn/UI.
 - public/manifest.json y public/icons/ — instalación en Android/iOS.

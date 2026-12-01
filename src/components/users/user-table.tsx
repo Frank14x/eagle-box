@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { KeyRound, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -95,6 +95,26 @@ export function UserTable({ users, currentUserId, canManageUsers }: { users: Use
     setSavingId(null);
   };
 
+  const resetPassword = async (u: UserRow) => {
+    if (!canManageUsers) return;
+    if (!window.confirm(`¿Restablecer la contraseña de ${u.full_name}? La clave temporal será Eagle-box1.`)) return;
+    setSavingId(u.id);
+    try {
+      const response = await fetch(`/api/admin/users/${u.id}/password`, { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) {
+        toast.error("No se pudo restablecer la contraseña", { description: result.error || "Intenta de nuevo." });
+      } else {
+        toast.success("Contraseña restablecida", {
+          description: `${u.full_name} puede ingresar con Eagle-box1. Debe cambiarla después de iniciar sesión.`,
+        });
+      }
+    } catch {
+      toast.error("No se pudo conectar con el servidor");
+    }
+    setSavingId(null);
+  };
+
   return (
     <Card className="border-neutral-900 bg-neutral-950">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
@@ -137,6 +157,11 @@ export function UserTable({ users, currentUserId, canManageUsers }: { users: Use
                 {canManageUsers && dirty ? (
                   <Button size="sm" disabled={savingId === u.id} onClick={() => saveProfile(u)} className="bg-red-600 hover:bg-red-700">
                     {savingId === u.id ? <Loader2 className="h-4 w-4 animate-spin" /> : "Guardar"}
+                  </Button>
+                ) : null}
+                {canManageUsers ? (
+                  <Button size="sm" variant="outline" disabled={savingId === u.id} onClick={() => resetPassword(u)} className="border-neutral-700">
+                    {savingId === u.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <><KeyRound className="mr-1 h-3.5 w-3.5" />Restablecer clave</>}
                   </Button>
                 ) : null}
                 {!u.box_approved && u.role === "atleta" ? (
