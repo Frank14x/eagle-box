@@ -9,14 +9,33 @@
  ✓ Starting...
 > [PWA] PWA support is disabled
 > [PWA] PWA support is disabled
- ✓ Ready in 7.4s
+ ✓ Ready in 3.4s
  ○ Compiling /src/middleware ...
- ✓ Compiled /src/middleware in 1372ms (131 modules)
- ○ Compiling /rms ...
- ✓ Compiled /rms in 8.4s (976 modules)
- ✓ Compiled in 580ms (445 modules)
+ ✓ Compiled /src/middleware in 1061ms (131 modules)
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 7.1s (2057 modules)
+ ✓ Compiled in 474ms (974 modules)
+ GET /dashboard 200 in 8846ms
+ GET /dashboard 200 in 685ms
+ GET /dashboard 200 in 763ms
 <w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (116kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
 <w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (272kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
- ✓ Compiled in 490ms (445 modules)
- ✓ Compiled in 359ms (445 modules)
- ✓ Compiled in 316ms (445 modules)
+ GET /dashboard?x=coach1796096892542 200 in 826ms
+ GET /dashboard?x=admin1796096894058 200 in 664ms
+ [AuthApiError: Invalid Refresh Token: Refresh Token Not Found] {
+  __isAuthError: true,
+  name: 'AuthApiError',
+  status: 400,
+  code: 'refresh_token_not_found'
+}
+ [AuthApiError: Invalid Refresh Token: Refresh Token Not Found] {
+  __isAuthError: true,
+  name: 'AuthApiError',
+  status: 400,
+  code: 'refresh_token_not_found'
+}
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1514ms (2260 modules)
+ GET /login 200 in 1703ms
+ ✓ Compiled /favicon.ico in 403ms (1225 modules)
+ GET /favicon.ico 200 in 478ms
