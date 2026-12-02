@@ -17,7 +17,7 @@ export default function RegistroPage() {
             ÚNETE AL <span className="text-red-500">BOX</span>
           </h1>
           <p className="mb-8 mt-2 text-sm text-neutral-400">
-            Crea tu cuenta de atleta. Los coaches y admins son asignados por el box.
+            Crea tu cuenta de atleta. Después, un admin o coach aprobará tu acceso al box.
           </p>
           <RegisterForm />
         </div>

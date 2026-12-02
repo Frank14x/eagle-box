@@ -43,11 +43,15 @@ export function RegisterForm() {
       return;
     }
     if (data.session) {
-      toast.success("¡Bienvenido a Eagle Box!");
+      toast.success("Cuenta creada", {
+        description: "Tu acceso al box queda pendiente de aprobación por un admin o coach.",
+      });
       router.push("/dashboard");
       router.refresh();
     } else {
-      toast.success("Revisa tu correo para confirmar la cuenta");
+      toast.error("Supabase todavía exige confirmar el correo", {
+        description: "Desactiva Confirm email en Authentication → Sign In / Providers → Email para habilitar el registro directo.",
+      });
     }
   };
 
