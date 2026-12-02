@@ -41,7 +41,7 @@ async function loadAdminKpis() {
     { count: pendingApprovals },
     { count: pendingPayments },
   ] = await Promise.all([
-    supabase.from("profiles").select("id, created_at, box_approved").eq("role", "atleta"),
+    supabase.from("profiles").select("*").eq("role", "atleta"),
     supabase
       .from("payments")
       .select("amount, currency, amount_usd, exchange_rate, created_at, status")
@@ -50,11 +50,11 @@ async function loadAdminKpis() {
     supabase.from("attendance").select("date, status").gte("date", since30),
     supabase.from("memberships").select("status, end_date, membership_plans(name)"),
     supabase.from("time_groups").select("id, capacity, active").eq("active", true),
-    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "atleta").eq("box_approved", false),
+    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "atleta").eq("box_approved", false).eq("blocked", false),
     supabase.from("payments").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
 
-  const athletes = (athletesData || []) as { id: string; created_at: string; box_approved: boolean }[];
+  const athletes = (athletesData || []) as { id: string; created_at: string; box_approved: boolean; blocked: boolean }[];
   const payments = (paymentsData || []) as (ApprovedPayment & { status: string })[];
   const approved = payments.filter((payment) => payment.status === "approved");
   const attendance = (attendanceData || []) as { date: string; status: "present" | "absent" }[];
@@ -119,7 +119,7 @@ async function loadAdminKpis() {
     activeMemberships: activeMemberships.length,
     expiring7,
     expired,
-    activeAthletes: athletes.filter((athlete) => athlete.box_approved).length,
+    activeAthletes: athletes.filter((athlete) => athlete.box_approved && !athlete.blocked).length,
     pendingApprovals: pendingApprovals || 0,
     attendanceRate,
     present30,

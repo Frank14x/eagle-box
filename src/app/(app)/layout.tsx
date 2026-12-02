@@ -10,7 +10,8 @@ export default async function ProtectedLayout({
 }) {
   const profile = await getCurrentProfile();
   const supabase = await createClient();
-  const { data } = await supabase.from("profiles").select("box_approved").eq("id", profile.id).maybeSingle();
+  const { data } = await supabase.from("profiles").select("*").eq("id", profile.id).maybeSingle();
+  if (data?.blocked) redirect("/blocked");
   if (!data?.box_approved) redirect("/pending");
   return <AppShell profile={profile}>{children}</AppShell>;
 }

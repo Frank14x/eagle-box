@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/", "/login", "/registro", "/pending", "/auth/callback"];
+const PUBLIC_PATHS = ["/", "/login", "/registro", "/pending", "/blocked", "/auth/callback"];
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -43,9 +43,20 @@ export async function updateSession(request: NextRequest) {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("box_approved")
+    .select("*")
     .eq("id", user.id)
     .maybeSingle();
+
+  // Una cuenta bloqueada solo puede ver la pantalla de bloqueo.
+  if (profile?.blocked) {
+    if (pathname !== "/blocked") {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = "/blocked";
+      redirectUrl.search = "";
+      return NextResponse.redirect(redirectUrl);
+    }
+    return supabaseResponse;
+  }
 
   // Fail closed: without an approved profile the user can only see the waiting screen.
   if (!profile?.box_approved) {
@@ -58,7 +69,7 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
-  if (pathname === "/pending" || pathname === "/login" || pathname === "/registro") {
+  if (pathname === "/pending" || pathname === "/blocked" || pathname === "/login" || pathname === "/registro") {
     const urlRedirect = request.nextUrl.clone();
     urlRedirect.pathname = "/dashboard";
     urlRedirect.search = "";

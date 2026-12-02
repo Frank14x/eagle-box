@@ -5,12 +5,12 @@ import { updateSession } from "@/lib/supabase/middleware";
 
 vi.mock("@supabase/ssr", () => ({ createServerClient: vi.fn() }));
 
-function mockSession(user: { id: string } | null, approved: boolean | null) {
+function mockSession(user: { id: string } | null, approved: boolean | null, blocked = false) {
   (createServerClient as unknown as Mock).mockReturnValue({
     auth: { getUser: async () => ({ data: { user } }) },
     from: () => ({
       select: () => ({
-        eq: () => ({ maybeSingle: async () => ({ data: approved === null ? null : { box_approved: approved } }) }),
+        eq: () => ({ maybeSingle: async () => ({ data: approved === null ? null : { box_approved: approved, blocked } }) }),
       }),
     }),
   });
@@ -61,6 +61,22 @@ describe("control de acceso del middleware", () => {
   it("una cuenta aprobada no ve la pantalla de espera", async () => {
     mockSession({ id: "u1" }, true);
     expect((await go("/pending")).location).toContain("/dashboard");
+  });
+
+  it("una cuenta bloqueada solo puede ver la pantalla de bloqueo", async () => {
+    mockSession({ id: "u1" }, true, true);
+    expect((await go("/dashboard")).location).toContain("/blocked");
+    expect((await go("/asistencia")).location).toContain("/blocked");
+  });
+
+  it("la pantalla de bloqueo no redirige en bucle", async () => {
+    mockSession({ id: "u1" }, true, true);
+    expect((await go("/blocked")).location).toBeNull();
+  });
+
+  it("una cuenta activa no ve la pantalla de bloqueo", async () => {
+    mockSession({ id: "u1" }, true, false);
+    expect((await go("/blocked")).location).toContain("/dashboard");
   });
 
   it("el callback de confirmación de correo debe ser accesible sin sesión", async () => {
