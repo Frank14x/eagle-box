@@ -9,7 +9,4 @@
  ✓ Starting...
 > [PWA] PWA support is disabled
 > [PWA] PWA support is disabled
- ✓ Ready in 3.5s
- ○ Compiling /api/admin/users/[id]/password ...
- ✓ Compiled /api/admin/users/[id]/password in 911ms (123 modules)
- POST /api/admin/users/00000000-0000-4000-8000-000000000000/password 400 in 2192ms
+ ✓ Ready in 3.6s

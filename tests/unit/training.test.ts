@@ -1,5 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { dayDiff, estimateOneRm, roundKg, weeklyWeightCheck } from "@/lib/training";
+import { barbellTotalPounds, dayDiff, estimateOneRm, kgToPounds, poundsToKg, roundKg, weightToKg, weeklyWeightCheck } from "@/lib/training";
+
+describe("conversión de peso", () => {
+  it("convierte lb a kg y kg a lb", () => {
+    expect(poundsToKg(100)).toBeCloseTo(45.3592, 3);
+    expect(kgToPounds(45.359237)).toBeCloseTo(100, 8);
+  });
+
+  it("normaliza según la unidad de entrada", () => {
+    expect(weightToKg(100, "lb")).toBeCloseTo(45.3592, 3);
+    expect(weightToKg(100, "kg")).toBe(100);
+  });
+
+  it("suma barra olímpica de 20 kg y discos por ambos lados", () => {
+    expect(barbellTotalPounds(20, { 45: 1, 25: 1 })).toBeCloseTo(20 / 0.45359237 + 140, 5);
+  });
+
+  it("admite barra olímpica femenina de 15 kg y trata conteos inválidos como cero", () => {
+    expect(barbellTotalPounds(15, { 10: 2, 5: -1 })).toBeCloseTo(15 / 0.45359237 + 40, 5);
+  });
+});
 
 describe("estimación de 1RM (Epley)", () => {
   it("con 1 repetición el 1RM es el mismo peso", () => {

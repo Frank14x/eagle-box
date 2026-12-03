@@ -35,7 +35,7 @@ end;
 $$;
 
 drop trigger if exists rms_sync_lift on public.rms;
-create trigger rms_sync_lift before insert or update of exercise_id on public.rms
+create trigger rms_sync_lift before insert or update on public.rms
   for each row execute function public.sync_rm_lift();
 
 -- Récord superado: se compara dentro del mismo ejercicio

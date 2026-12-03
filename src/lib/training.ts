@@ -12,6 +12,30 @@ export const LIFT_LABELS: Record<LiftType, string> = {
 
 export const LIFT_TYPES = Object.keys(LIFT_LABELS) as LiftType[];
 export const RM_PERCENTAGES = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
+export const LB_TO_KG = 0.45359237;
+
+export type WeightUnit = "kg" | "lb";
+
+export function poundsToKg(pounds: number): number {
+  return pounds * LB_TO_KG;
+}
+
+export function kgToPounds(kg: number): number {
+  return kg / LB_TO_KG;
+}
+
+export function weightToKg(weight: number, unit: WeightUnit): number {
+  return unit === "lb" ? poundsToKg(weight) : weight;
+}
+
+/** Barra base + discos a ambos lados; los discos se introducen en libras. */
+export function barbellTotalPounds(barWeightKg: number, platesPerSideLb: Record<number, number>): number {
+  const plateSum = Object.entries(platesPerSideLb).reduce((sum, [plateLb, count]) => {
+    const safeCount = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
+    return sum + Number(plateLb) * safeCount;
+  }, 0);
+  return kgToPounds(barWeightKg) + 2 * plateSum;
+}
 
 export const PLAN_STATUS_LABELS: Record<PlanStatus, string> = {
   draft: "Borrador",
