@@ -9,12 +9,7 @@
  ✓ Starting...
 > [PWA] PWA support is disabled
 > [PWA] PWA support is disabled
- ✓ Ready in 2.8s
- ✓ Compiled /src/middleware in 327ms (131 modules)
- ○ Compiling /usuarios ...
- ✓ Compiled /usuarios in 4.7s (990 modules)
- ✓ Compiled in 279ms (455 modules)
- ○ Compiling /favicon.ico ...
- ✓ Compiled /favicon.ico in 2.8s (567 modules)
- GET /favicon.ico 200 in 2863ms
- ✓ Compiled in 358ms (455 modules)
+ ✓ Ready in 3.5s
+ ○ Compiling /api/admin/users/[id]/password ...
+ ✓ Compiled /api/admin/users/[id]/password in 911ms (123 modules)
+ POST /api/admin/users/00000000-0000-4000-8000-000000000000/password 400 in 2192ms
