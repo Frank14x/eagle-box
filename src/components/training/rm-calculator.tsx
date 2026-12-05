@@ -23,7 +23,7 @@ import {
 export type SavedRm = { weight: number; date: string };
 export type RmExercise = { id: string; name: string };
 
-const PLATES_LB = [45, 35, 25, 10, 15, 5, 2.5];
+const PLATES_LB = [45, 35, 25, 15, 10, 5, 2.5];
 
 function shownKg(value: number): string {
   return roundKg(value).toFixed(1);
