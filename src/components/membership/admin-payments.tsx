@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ManualPaymentDialog } from "@/components/membership/manual-payment-dialog";
+import type { PlanRow } from "@/components/membership/admin-plans";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createClient } from "@/lib/supabase/client";
 import { formatBs, formatPaymentAmount, formatUsd, methodLabels, type PaymentCurrency, type PaymentMethod } from "@/lib/membership";
@@ -34,10 +36,14 @@ export function AdminPayments({
   payments,
   adminId,
   exchangeRate,
+  athletes,
+  plans,
 }: {
   payments: AdminPayment[];
   adminId: string;
   exchangeRate: number;
+  athletes: { id: string; full_name: string; email: string | null }[];
+  plans: PlanRow[];
 }) {
   const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -61,13 +67,16 @@ export function AdminPayments({
 
   return (
     <Card className="border-neutral-900 bg-neutral-950">
-      <CardHeader>
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
         <CardTitle className="font-display text-2xl tracking-wide">PAGOS POR REVISAR</CardTitle>
+        <ManualPaymentDialog adminId={adminId} athletes={athletes} plans={plans.filter((plan) => plan.active)} exchangeRate={exchangeRate} />
+        <div className="w-full">
         {exchangeRate > 0 ? (
           <p className="text-xs text-neutral-500">Tasa BCV del día: 1 $ = {formatBs(exchangeRate)}</p>
         ) : (
           <p className="text-xs text-amber-400">No se pudo obtener la tasa BCV. Los pagos en Bs están deshabilitados.</p>
         )}
+        </div>
       </CardHeader>
       <CardContent>
         {payments.length === 0 ? (
@@ -132,7 +141,7 @@ export function AdminPayments({
                         <Button size="sm" variant="outline" className="border-neutral-700" disabled={busyId === payment.id} onClick={() => review(payment.id, "rejected")}>
                           <X className="h-4 w-4 text-red-500" />
                         </Button>
-                        <Button size="sm" className="bg-green-600 hover:bg-green-700" disabled={busyId === payment.id} onClick={() => review(payment.id, "approved")}>
+                        <Button size="sm" className="bg-red-600 hover:bg-red-700" disabled={busyId === payment.id} onClick={() => review(payment.id, "approved")}>
                           <Check className="h-4 w-4" />
                         </Button>
                       </div>

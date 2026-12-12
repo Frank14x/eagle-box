@@ -171,6 +171,12 @@ export default async function MembresiasPage() {
       classes_included: p.classes_included,
       active: p.active,
     }));
+    const { data: athletesData } = await supabase
+      .from("profiles")
+      .select("id, full_name, email")
+      .eq("role", "atleta")
+      .order("full_name");
+    const athletes = (athletesData || []) as { id: string; full_name: string; email: string | null }[];
 
     return (
       <div className="space-y-6">
@@ -179,7 +185,13 @@ export default async function MembresiasPage() {
           <h1 className="mt-1 font-display text-4xl tracking-wide">MEMBRESÍAS Y <span className="text-red-500">PAGOS</span></h1>
         </div>
         <BcvRateCard rate={bcv.rate} updatedAt={bcv.updatedAt} source={bcv.source} />
-        <AdminPayments payments={payments} adminId={profile.id} exchangeRate={exchangeRate} />
+        <AdminPayments
+          payments={payments}
+          adminId={profile.id}
+          exchangeRate={exchangeRate}
+          athletes={athletes}
+          plans={plans}
+        />
         <AdminPlans initialPlans={plans} exchangeRate={exchangeRate} />
         <AdminPaymentMethods methods={paymentMethods} />
       </div>

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { badgeProgress, type AthleteStats, type BadgeRow } from "@/lib/badges";
+import { badgeCodeFromName, badgeProgress, buildBadgeCriteria, type AthleteStats, type BadgeRow } from "@/lib/badges";
 
 const stats: AthleteStats = {
   presentCount: 7,
   streak: 4,
   bestByLift: { back_squat: 92.5 },
+  bestByExercise: { "exercise-1": 80 },
   records: 2,
   maxChallengeWeeks: 3,
 };
@@ -26,6 +27,10 @@ describe("progreso hacia logros", () => {
     expect(badgeProgress(badge({ type: "rm", lift: "back_squat", threshold_kg: 100 }), stats)).toEqual({ value: 92.5, target: 100, unit: "kg" });
   });
 
+  it("mejor marca por ejercicio dinámico del catálogo", () => {
+    expect(badgeProgress(badge({ type: "rm", exercise_id: "exercise-1", threshold_kg: 90 }), stats)).toEqual({ value: 80, target: 90, unit: "kg" });
+  });
+
   it("levantamiento sin registros empieza en 0", () => {
     expect(badgeProgress(badge({ type: "rm", lift: "deadlift", threshold_kg: 150 }), stats)?.value).toBe(0);
   });
@@ -40,5 +45,24 @@ describe("progreso hacia logros", () => {
 
   it("criterio desconocido no tiene progreso", () => {
     expect(badgeProgress(badge({ type: "otro" }), stats)).toBeNull();
+  });
+});
+
+describe("creación de criterios de logros", () => {
+  it("crea códigos limpios a partir de nombres en español", () => {
+    expect(badgeCodeFromName("¡Fuerza Élite!")).toBe("fuerza_elite");
+  });
+
+  it("construye criterios válidos para cada tipo de logro", () => {
+    expect(buildBadgeCriteria({ kind: "attendance", target: 20 })).toEqual({ type: "attendance", min_count: 20 });
+    expect(buildBadgeCriteria({ kind: "attendance_streak", target: 8 })).toEqual({ type: "attendance_streak", min_count: 8 });
+    expect(buildBadgeCriteria({ kind: "rm_threshold", target: 80, exerciseId: "ex-1", exerciseName: "Push press" })).toEqual({
+      type: "rm",
+      exercise_id: "ex-1",
+      exercise_name: "Push press",
+      threshold_kg: 80,
+    });
+    expect(buildBadgeCriteria({ kind: "rm_record" })).toEqual({ type: "rm", scope: "new_max" });
+    expect(buildBadgeCriteria({ kind: "challenge", target: 4 })).toEqual({ type: "challenge", min_weeks: 4 });
   });
 });

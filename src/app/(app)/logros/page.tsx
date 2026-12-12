@@ -1,4 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { AdminBadges } from "@/components/badges/admin-badges";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
 import { badgeProgress, type AthleteStats, type BadgeRow } from "@/lib/badges";
@@ -14,7 +15,7 @@ async function athleteStats(supabase: Awaited<ReturnType<typeof import("@/lib/su
   const [{ count: presentCount }, { data: streakData }, { data: rmsData }, { data: measData }] = await Promise.all([
     supabase.from("attendance").select("id", { count: "exact", head: true }).eq("athlete_id", athleteId).eq("status", "present"),
     supabase.rpc("consecutive_present_count", { p_athlete: athleteId }),
-    supabase.from("rms").select("lift, weight_kg, recorded_on").eq("athlete_id", athleteId).order("recorded_on", { ascending: true }),
+    supabase.from("rms").select("lift, exercise_id, weight_kg, recorded_on").eq("athlete_id", athleteId).order("recorded_on", { ascending: true }),
     supabase
       .from("measurements")
       .select("recorded_on, challenge_id, challenges(start_date, status)")
@@ -23,12 +24,19 @@ async function athleteStats(supabase: Awaited<ReturnType<typeof import("@/lib/su
   ]);
 
   const bestByLift: Record<string, number> = {};
+  const bestByExercise: Record<string, number> = {};
+  const bestByRecordKey: Record<string, number> = {};
   let records = 0;
-  for (const rm of (rmsData || []) as { lift: LiftType; weight_kg: number; recorded_on: string }[]) {
+  for (const rm of (rmsData || []) as { lift: LiftType | null; exercise_id: string | null; weight_kg: number; recorded_on: string }[]) {
     const weight = Number(rm.weight_kg);
-    const previous = bestByLift[rm.lift];
+    const key = rm.exercise_id ? "exercise:" + rm.exercise_id : "lift:" + (rm.lift || "unknown");
+    const previous = bestByRecordKey[key];
     if (previous !== undefined && weight > previous) records += 1;
-    if (previous === undefined || weight > previous) bestByLift[rm.lift] = weight;
+    if (previous === undefined || weight > previous) {
+      bestByRecordKey[key] = weight;
+      if (rm.lift) bestByLift[rm.lift] = weight;
+      if (rm.exercise_id) bestByExercise[rm.exercise_id] = weight;
+    }
   }
 
   const weeksByChallenge = new Map<string, Set<number>>();
@@ -44,6 +52,7 @@ async function athleteStats(supabase: Awaited<ReturnType<typeof import("@/lib/su
     presentCount: presentCount || 0,
     streak: Number(streakData) || 0,
     bestByLift,
+    bestByExercise,
     records,
     maxChallengeWeeks,
   };
@@ -77,6 +86,13 @@ export default async function LogrosPage() {
             const unlockedAt = unlocked.get(badge.id);
             const progress = badgeProgress(badge, stats);
             const pct = progress ? Math.min(100, Math.round((progress.value / progress.target) * 100)) : 0;
+            const rmBest = badge.criteria_config.exercise_id
+              ? stats.bestByExercise[badge.criteria_config.exercise_id]
+              : badge.criteria_config.lift
+                ? stats.bestByLift[badge.criteria_config.lift]
+                : undefined;
+            const rmName = badge.criteria_config.exercise_name ||
+              (badge.criteria_config.lift ? LIFT_LABELS[badge.criteria_config.lift as LiftType] : null);
             return (
               <Card key={badge.id} className={unlockedAt ? "border-red-600/40 bg-neutral-950" : "border-neutral-900 bg-neutral-950 opacity-90"}>
                 <CardContent className="space-y-3 p-5">
@@ -98,8 +114,8 @@ export default async function LogrosPage() {
                       <p className="text-[11px] text-neutral-500">{Math.min(progress.value, progress.target)} / {progress.target} {progress.unit}</p>
                     </div>
                   ) : null}
-                  {badge.criteria_config.type === "rm" && badge.criteria_config.lift && !unlockedAt ? (
-                    <p className="text-[11px] text-neutral-600">Mejor marca: {Math.round((stats.bestByLift[badge.criteria_config.lift] ?? 0) * 10) / 10} kg · {LIFT_LABELS[badge.criteria_config.lift as LiftType]}</p>
+                  {badge.criteria_config.type === "rm" && rmName && !unlockedAt ? (
+                    <p className="text-[11px] text-neutral-600">Mejor marca: {Math.round((rmBest ?? 0) * 10) / 10} kg · {rmName}</p>
                   ) : null}
                 </CardContent>
               </Card>
@@ -111,6 +127,9 @@ export default async function LogrosPage() {
   }
 
   const { data: unlockedAll } = await supabase.from("athlete_badges").select("badge_id");
+  const { data: exerciseData } = profile.role === "admin"
+    ? await supabase.from("exercises").select("id, name").order("name")
+    : { data: [] as { id: string; name: string }[] };
   const counts = new Map<string, number>();
   for (const row of (unlockedAll || []) as { badge_id: string }[]) {
     counts.set(row.badge_id, (counts.get(row.badge_id) || 0) + 1);
@@ -125,6 +144,7 @@ export default async function LogrosPage() {
         <h1 className="mt-1 font-display text-4xl tracking-wide">LOGROS <span className="text-red-500">DEL BOX</span></h1>
         <p className="mt-2 text-sm text-neutral-400">Cuántos atletas han desbloqueado cada logro.</p>
       </div>
+      {profile.role === "admin" ? <AdminBadges exercises={(exerciseData || []) as { id: string; name: string }[]} /> : null}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {badges.map((badge) => (
           <Card key={badge.id} className="border-neutral-900 bg-neutral-950">

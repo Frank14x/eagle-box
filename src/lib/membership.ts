@@ -73,3 +73,21 @@ export function bsEquivalent(amountUsd: number, rate: number | null): number | n
   if (!rate || rate <= 0) return null;
   return Math.round(amountUsd * rate * 100) / 100;
 }
+
+export function manualPaymentAmounts(
+  amount: number,
+  currency: PaymentCurrency,
+  rate: number | null
+): { amount: number; amount_usd: number; exchange_rate: number | null } | null {
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  const roundedAmount = Math.round(amount * 100) / 100;
+  if (currency === "USD") {
+    return { amount: roundedAmount, amount_usd: roundedAmount, exchange_rate: null };
+  }
+  if (!rate || !Number.isFinite(rate) || rate <= 0) return null;
+  return {
+    amount: roundedAmount,
+    amount_usd: Math.round((roundedAmount / rate) * 100) / 100,
+    exchange_rate: rate,
+  };
+}

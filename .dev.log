@@ -7,6 +7,36 @@
   - Environments: .env.local
 
  ✓ Starting...
+ ⚠ Invalid next.config.mjs options detected: 
+ ⚠     Expected object, received boolean at "devIndicators"
+ ⚠ See more info here: https://nextjs.org/docs/messages/invalid-next-config
 > [PWA] PWA support is disabled
 > [PWA] PWA support is disabled
- ✓ Ready in 3.6s
+ ✓ Ready in 3.4s
+ ✓ Compiled /src/middleware in 210ms (131 modules)
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 6.9s (2057 modules)
+ ✓ Compiled in 488ms (974 modules)
+ GET /dashboard 200 in 8297ms
+ ○ Compiling /retos ...
+ ✓ Compiled /retos in 2.4s (2104 modules)
+ GET /retos 200 in 3133ms
+ ○ Compiling /logros ...
+ ✓ Compiled /logros in 510ms (2130 modules)
+ GET /logros 200 in 1166ms
+ ○ Compiling /membresias ...
+ ✓ Compiled /membresias in 557ms (2178 modules)
+ GET /membresias 200 in 1264ms
+ GET /dashboard 200 in 527ms
+ GET /retos 200 in 955ms
+ GET /membresias 200 in 910ms
+ GET /logros 200 in 487ms
+ ✓ Compiled /favicon.ico in 295ms (1193 modules)
+ GET /favicon.ico 200 in 355ms
+ GET /favicon.ico 200 in 62ms
+ GET /favicon.ico 200 in 8ms
+ GET /membresias 200 in 1136ms
+ ○ Compiling / ...
+ ✓ Compiled / in 1344ms (2214 modules)
+ GET / 200 in 1440ms
+ GET /favicon.ico 200 in 19ms

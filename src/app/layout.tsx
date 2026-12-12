@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   applicationName: "Eagle Box",
   manifest: "/manifest.json",
   appleWebApp: { capable: true, title: "Eagle Box", statusBarStyle: "black-translucent" },
-  icons: { icon: "/icon.svg", apple: "/icons/apple-touch-icon.png" },
+  icons: { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bsEquivalent, formatBs, formatPaymentAmount, formatUsd, paymentStatusMeta, statusMeta, usdEquivalent } from "@/lib/membership";
+import { bsEquivalent, formatBs, formatPaymentAmount, formatUsd, manualPaymentAmounts, paymentStatusMeta, statusMeta, usdEquivalent } from "@/lib/membership";
 
 describe("conversión Bs / USD", () => {
   it("convierte dólares a bolívares con la tasa BCV", () => {
@@ -36,6 +36,29 @@ describe("formato de montos", () => {
   it("usa la moneda del pago", () => {
     expect(formatPaymentAmount(45, "USD")).toBe("$45");
     expect(formatPaymentAmount(45000, "VES")).toMatch(/^Bs 45.000$/);
+  });
+});
+
+describe("montos de pago manual", () => {
+  it("guarda el pago en dólares sin conversión", () => {
+    expect(manualPaymentAmounts(45.129, "USD", 900)).toEqual({
+      amount: 45.13,
+      amount_usd: 45.13,
+      exchange_rate: null,
+    });
+  });
+
+  it("convierte bolívares a USD con la tasa recibida", () => {
+    expect(manualPaymentAmounts(45000, "VES", 928.5454)).toEqual({
+      amount: 45000,
+      amount_usd: 48.46,
+      exchange_rate: 928.5454,
+    });
+  });
+
+  it("rechaza montos inválidos y Bs sin tasa", () => {
+    expect(manualPaymentAmounts(0, "USD", 900)).toBeNull();
+    expect(manualPaymentAmounts(45000, "VES", null)).toBeNull();
   });
 });
 

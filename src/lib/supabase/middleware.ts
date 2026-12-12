@@ -69,7 +69,7 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
-  if (pathname === "/pending" || pathname === "/blocked" || pathname === "/login" || pathname === "/registro") {
+  if (pathname === "/" || pathname === "/pending" || pathname === "/blocked" || pathname === "/login" || pathname === "/registro") {
     const urlRedirect = request.nextUrl.clone();
     urlRedirect.pathname = "/dashboard";
     urlRedirect.search = "";

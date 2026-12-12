@@ -42,6 +42,16 @@ describe("control de acceso del middleware", () => {
     expect((await go("/login")).location).toContain("/dashboard");
   });
 
+  it("con sesión aprobada, la portada va al dashboard", async () => {
+    mockSession({ id: "u1" }, true);
+    expect((await go("/")).location).toContain("/dashboard");
+  });
+
+  it("con sesión aprobada, la portada va al dashboard", async () => {
+    mockSession({ id: "u1" }, true);
+    expect((await go("/")).location).toContain("/dashboard");
+  });
+
   it("con sesión pendiente, cualquier ruta privada va a /pending", async () => {
     mockSession({ id: "u1" }, false);
     expect((await go("/dashboard")).location).toContain("/pending");
