@@ -1,4 +1,4 @@
-export type MembershipStatus = "active" | "expiring" | "expired" | "pending";
+export type MembershipStatus = "active" | "expiring" | "expired" | "pending" | "paused" | "cancelled";
 export type PlanType = "monthly" | "annual" | "class_pack";
 export type PaymentStatus = "pending" | "approved" | "rejected";
 export type PaymentCurrency = "USD" | "VES";
@@ -16,6 +16,8 @@ export const statusMeta: Record<MembershipStatus, { label: string; className: st
   expiring: { label: "Por vencer", className: "bg-amber-500/15 text-amber-400 border-amber-500/40" },
   expired: { label: "Vencida", className: "bg-red-500/15 text-red-400 border-red-500/40" },
   pending: { label: "Pendiente", className: "bg-neutral-500/15 text-neutral-300 border-neutral-500/40" },
+  paused: { label: "Pausada", className: "bg-blue-500/15 text-blue-300 border-blue-500/40" },
+  cancelled: { label: "Cancelada", className: "bg-neutral-700/30 text-neutral-400 border-neutral-700" },
 };
 
 export const paymentStatusMeta: Record<PaymentStatus, { label: string; className: string }> = {

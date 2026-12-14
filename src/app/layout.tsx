@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
+import { PwaInstallNotice } from "@/components/pwa-install-notice";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         {children}
         <Toaster theme="dark" richColors position="top-center" />
+        <PwaInstallNotice />
       </body>
     </html>
   );

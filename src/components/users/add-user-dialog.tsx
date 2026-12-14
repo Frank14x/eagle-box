@@ -32,7 +32,7 @@ export function AddUserDialog() {
       if (!response.ok) {
         toast.error("No se pudo invitar al usuario", { description: result.error || "Intenta de nuevo." });
       } else {
-        toast.success("Invitación enviada", { description: "Se envió un correo a " + result.email });
+        toast.success("Invitación enviada", { description: result.auditWarning || "Se envió un correo a " + result.email });
         setForm({ full_name: "", email: "", phone: "", role: "atleta" });
         setOpen(false);
         router.refresh();

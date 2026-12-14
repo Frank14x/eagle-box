@@ -8,6 +8,7 @@ import {
   Award,
   Users,
   KeyRound,
+  ClipboardList,
   type LucideIcon,
 } from "lucide-react";
 import type { user_role } from "@/lib/types";
@@ -76,6 +77,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: KeyRound,
     roles: ["admin", "coach", "atleta"],
     description: "Actualiza la contraseña de tu cuenta.",
+  },
+  {
+    href: "/auditoria",
+    label: "Auditoría",
+    icon: ClipboardList,
+    roles: ["admin"],
+    description: "Historial de acciones administrativas y cambios importantes.",
   },
   {
     href: "/usuarios",

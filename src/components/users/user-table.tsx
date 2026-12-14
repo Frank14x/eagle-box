@@ -133,7 +133,7 @@ export function UserTable({
       const result = await response.json();
       if (!response.ok) toast.error("No se pudo " + action, { description: result.error || "Intenta de nuevo." });
       else {
-        toast.success(u.blocked ? "Usuario desbloqueado" : "Usuario bloqueado");
+        toast.success(u.blocked ? "Usuario desbloqueado" : "Usuario bloqueado", { description: result.auditWarning || undefined });
         router.refresh();
       }
     } catch {
@@ -168,7 +168,7 @@ export function UserTable({
       const result = await response.json();
       if (!response.ok) toast.error("No se pudo cambiar la contraseña", { description: result.error || "Intenta de nuevo." });
       else {
-        toast.success("Contraseña actualizada", { description: "Comunícasela a " + passwordTarget.full_name + " por un canal privado." });
+        toast.success("Contraseña actualizada", { description: result.auditWarning || "Comunícasela a " + passwordTarget.full_name + " por un canal privado." });
         setPasswordTarget(null);
         setPassword("");
         setPasswordConfirm("");
@@ -202,7 +202,7 @@ export function UserTable({
       if (!response.ok) toast.error("No se pudo eliminar el usuario", { description: result.error || "Intenta de nuevo." });
       else {
         toast.success("Usuario eliminado", {
-          description: result.reassigned ? result.reassigned + " planes reasignados." : undefined,
+          description: result.auditWarning || (result.reassigned ? result.reassigned + " planes reasignados." : undefined),
         });
         setDeleteTarget(null);
         router.refresh();
@@ -228,7 +228,7 @@ export function UserTable({
           const dirty = draft.full_name !== u.full_name || draft.phone !== (u.phone || "");
           const isSelf = u.id === currentUserId;
           return (
-            <div key={u.id} className="grid gap-3 rounded-lg border border-neutral-800 bg-black/40 p-3 lg:grid-cols-[1.2fr_0.9fr_0.7fr_0.7fr] lg:items-end">
+            <div key={u.id} className="grid gap-3 rounded-lg border border-neutral-800 bg-black/40 p-3 lg:grid-cols-[1.2fr_0.9fr_0.7fr_0.7fr] lg:items-start">
               <div className="space-y-2">
                 <Input value={draft.full_name} disabled={!canManageUsers} onChange={(e) => setDraft(u, { full_name: e.target.value })} className="h-9 bg-black text-sm" aria-label="Nombre" />
                 <p className="text-[11px] text-neutral-500">{u.email || "Sin correo"} · desde {formatDate(u.created_at.slice(0, 10))}</p>

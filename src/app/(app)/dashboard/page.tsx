@@ -3,6 +3,7 @@ import { ArrowUpRight, CalendarCheck, Award, TrendingUp, CreditCard, Clock } fro
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AdminKpisPanel, type AdminKpis, type AttendancePoint, type PlanSlice, type RevenuePoint } from "@/components/dashboard/admin-kpis";
+import { NotificationCard, type NotificationItem } from "@/components/notifications/notification-card";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
 import { navForRole } from "@/lib/nav";
@@ -174,6 +175,10 @@ export default async function DashboardPage() {
   })();
 
   const modules = navForRole(profile.role).filter((item) => item.href !== "/dashboard");
+  const { data: notificationData } = profile.role === "atleta"
+    ? await supabase.from("notifications").select("id, title, body, created_at").eq("user_id", profile.id).eq("read", false).order("created_at", { ascending: false }).limit(5)
+    : { data: [] as NotificationItem[] };
+  const notifications = (notificationData || []) as NotificationItem[];
 
   return (
     <div className="space-y-8">
@@ -199,6 +204,10 @@ export default async function DashboardPage() {
           attendanceSeries={adminData.attendanceSeries}
           planBreakdown={adminData.planBreakdown}
         />
+      ) : null}
+
+      {profile.role === "atleta" && notifications.length > 0 ? (
+        <NotificationCard notifications={notifications} userId={profile.id} />
       ) : null}
 
       {stats.length > 0 ? (

@@ -64,7 +64,7 @@ describe("montos de pago manual", () => {
 
 describe("estados", () => {
   it("tiene etiqueta para cada estado de membresía y pago", () => {
-    for (const key of ["active", "expiring", "expired", "pending"] as const) {
+    for (const key of ["active", "expiring", "expired", "pending", "paused", "cancelled"] as const) {
       expect(statusMeta[key].label.length).toBeGreaterThan(0);
     }
     for (const key of ["pending", "approved", "rejected"] as const) {

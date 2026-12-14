@@ -4,12 +4,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MembershipCard, type BadgeRow, type MembershipRow } from "@/components/membership/membership-card";
 import { PaymentDialog, type PlanOption } from "@/components/membership/payment-dialog";
 import { AdminPayments, type AdminPayment } from "@/components/membership/admin-payments";
+import { AdminMembershipManager, type AdminMembershipRow } from "@/components/membership/admin-membership-manager";
 import { AdminPlans, type PlanRow } from "@/components/membership/admin-plans";
 import { BcvRateCard } from "@/components/membership/bcv-rate-card";
 import { AdminPaymentMethods } from "@/components/membership/admin-payment-methods";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
 import { getBcvRate } from "@/lib/settings";
+import { todayInCaracas } from "@/lib/attendance";
 import { PAYMENT_METHOD_DEFAULTS, PAYMENT_METHOD_IDS, type PaymentDetail, type PaymentMethodInfo } from "@/lib/payment-methods";
 import { cn } from "@/lib/utils";
 import {
@@ -122,6 +124,7 @@ export default async function MembresiasPage() {
   const supabase = await createClient();
   const bcv = await getBcvRate();
   const exchangeRate = bcv.rate;
+  const today = todayInCaracas();
   const paymentMethods = await loadPaymentMethods(supabase);
 
   if (profile.role === "admin") {
@@ -177,6 +180,12 @@ export default async function MembresiasPage() {
       .eq("role", "atleta")
       .order("full_name");
     const athletes = (athletesData || []) as { id: string; full_name: string; email: string | null }[];
+    const { data: membershipRowsData } = await supabase
+      .from("memberships")
+      .select("id, athlete_id, plan_id, status, start_date, end_date, classes_remaining, profiles!memberships_athlete_id_fkey(full_name,email), membership_plans(name,plan_type)")
+      .order("created_at", { ascending: false })
+      .limit(150);
+    const membershipRows = (membershipRowsData || []) as unknown as AdminMembershipRow[];
 
     return (
       <div className="space-y-6">
@@ -192,6 +201,7 @@ export default async function MembresiasPage() {
           athletes={athletes}
           plans={plans}
         />
+        <AdminMembershipManager memberships={membershipRows} athletes={athletes} plans={plans} today={today} />
         <AdminPlans initialPlans={plans} exchangeRate={exchangeRate} />
         <AdminPaymentMethods methods={paymentMethods} />
       </div>

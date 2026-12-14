@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { tryWriteAdminAudit } from "@/lib/admin-audit-server";
 
 const ALLOWED_ROLES = ["atleta", "coach", "admin"] as const;
 
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest) {
 
   const { data: profile, error: profileError } = await sessionClient
     .from("profiles")
-    .select("role, box_approved")
+    .select("role, box_approved, full_name")
     .eq("id", user.id)
     .maybeSingle();
   if (profileError || profile?.role !== "admin" || !profile.box_approved) {
@@ -70,5 +71,21 @@ export async function POST(request: NextRequest) {
     }, { status: 500 });
   }
 
-  return NextResponse.json({ success: true, email, role });
+  const auditLogged = await tryWriteAdminAudit(adminClient, {
+    actor_id: user.id,
+    actor_name: profile.full_name,
+    action: "user_invited",
+    entity_type: "profiles",
+    entity_id: invitation.user.id,
+    target_user_id: invitation.user.id,
+    target_name: fullName,
+    details: { email, role },
+  });
+
+  return NextResponse.json({
+    success: true,
+    email,
+    role,
+    auditWarning: auditLogged ? null : "No se pudo guardar este evento en auditoría; aplica phase12-admin-operations.sql.",
+  });
 }

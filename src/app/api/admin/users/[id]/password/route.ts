@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { tryWriteAdminAudit } from "@/lib/admin-audit-server";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MIN_LENGTH = 8;
@@ -17,7 +18,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
 
   const { data: profile, error: profileError } = await sessionClient
     .from("profiles")
-    .select("role, box_approved, blocked")
+    .select("role, box_approved, blocked, full_name")
     .eq("id", user.id)
     .maybeSingle();
   if (profileError || profile?.role !== "admin" || !profile.box_approved || profile.blocked) {
@@ -55,5 +56,19 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
-  return NextResponse.json({ success: true });
+  const auditLogged = await tryWriteAdminAudit(adminClient, {
+    actor_id: user.id,
+    actor_name: profile.full_name,
+    action: "user_password_changed",
+    entity_type: "auth.users",
+    entity_id: params.id,
+    target_user_id: params.id,
+    target_name: null,
+    details: {},
+  });
+
+  return NextResponse.json({
+    success: true,
+    auditWarning: auditLogged ? null : "No se pudo registrar la acción en auditoría; aplica phase12-admin-operations.sql.",
+  });
 }

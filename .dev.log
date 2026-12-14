@@ -12,31 +12,27 @@
  ⚠ See more info here: https://nextjs.org/docs/messages/invalid-next-config
 > [PWA] PWA support is disabled
 > [PWA] PWA support is disabled
- ✓ Ready in 3.4s
- ✓ Compiled /src/middleware in 210ms (131 modules)
+ ✓ Ready in 1960ms
+ ✓ Compiled /src/middleware in 160ms (131 modules)
  ○ Compiling /dashboard ...
- ✓ Compiled /dashboard in 6.9s (2057 modules)
- ✓ Compiled in 488ms (974 modules)
- GET /dashboard 200 in 8297ms
- ○ Compiling /retos ...
- ✓ Compiled /retos in 2.4s (2104 modules)
- GET /retos 200 in 3133ms
- ○ Compiling /logros ...
- ✓ Compiled /logros in 510ms (2130 modules)
- GET /logros 200 in 1166ms
+ ✓ Compiled /dashboard in 2.7s (2078 modules)
+ ✓ Compiled in 226ms (983 modules)
+ GET /dashboard 200 in 4373ms
  ○ Compiling /membresias ...
- ✓ Compiled /membresias in 557ms (2178 modules)
- GET /membresias 200 in 1264ms
- GET /dashboard 200 in 527ms
- GET /retos 200 in 955ms
- GET /membresias 200 in 910ms
- GET /logros 200 in 487ms
- ✓ Compiled /favicon.ico in 295ms (1193 modules)
- GET /favicon.ico 200 in 355ms
- GET /favicon.ico 200 in 62ms
- GET /favicon.ico 200 in 8ms
- GET /membresias 200 in 1136ms
- ○ Compiling / ...
- ✓ Compiled / in 1344ms (2214 modules)
- GET / 200 in 1440ms
- GET /favicon.ico 200 in 19ms
+ ✓ Compiled /membresias in 524ms (2162 modules)
+ GET /membresias 200 in 1894ms
+ GET /dashboard 200 in 767ms
+ ✓ Compiled /auditoria in 267ms (2169 modules)
+ GET /auditoria 200 in 1069ms
+ ○ Compiling /retos ...
+ ✓ Compiled /retos in 532ms (2201 modules)
+ GET /retos 200 in 1196ms
+ ✓ Compiled /logros in 308ms (2211 modules)
+ GET /logros 200 in 979ms
+ GET /dashboard 200 in 587ms
+ GET /membresias 200 in 1131ms
+ GET /dashboard 200 in 532ms
+ GET /auditoria 307 in 491ms
+ GET /dashboard 200 in 756ms
+ GET /retos 200 in 766ms
+ GET /logros 200 in 951ms

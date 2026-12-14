@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { tryWriteAdminAudit } from "@/lib/admin-audit-server";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const BAN_DURATION = "876000h"; // 100 años: bloqueo hasta que un admin lo retire
@@ -17,7 +18,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
 
   const { data: admin, error: adminError } = await sessionClient
     .from("profiles")
-    .select("role, box_approved, blocked")
+    .select("role, box_approved, blocked, full_name")
     .eq("id", user.id)
     .maybeSingle();
   if (adminError || admin?.role !== "admin" || !admin.box_approved || admin.blocked) {
@@ -103,5 +104,20 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     return NextResponse.json({ error: authError.message }, { status: 400 });
   }
 
-  return NextResponse.json({ success: true, blocked });
+  const auditLogged = await tryWriteAdminAudit(adminClient, {
+    actor_id: user.id,
+    actor_name: admin.full_name,
+    action: blocked ? "user_blocked" : "user_unblocked",
+    entity_type: "profiles",
+    entity_id: target.id,
+    target_user_id: target.id,
+    target_name: target.full_name,
+    details: { role: target.role, blocked },
+  });
+
+  return NextResponse.json({
+    success: true,
+    blocked,
+    auditWarning: auditLogged ? null : "No se pudo registrar la acción en auditoría; aplica phase12-admin-operations.sql.",
+  });
 }
